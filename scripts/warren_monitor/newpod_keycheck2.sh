@@ -8,7 +8,7 @@ echo "== /root/.env: $(stat -c %F /root/.env) $( [ -L /root/.env ] && echo "-> $
 L=/root/supervisor/logs/warren.log
 echo "== real auth errors (current log): $(grep -vE '\[tool\]|update_memory' $L | grep -cE 'Anthropic 401|authentication_error|invalid x-api-key')"
 echo "== Anthropic non-200 lines (current log, excl. tool text):"; grep -E 'Anthropic (4|5)[0-9]{2}' $L | grep -vE '\[tool\]|update_memory' | tail -5 | cut -c1-200
-echo "== SSE Chat lines (current log): $(grep -c 'SSE Chat \[' $L)"; grep 'SSE Chat \[' $L | tail -5 | cut -c1-170
+echo "== SSE Chat lines (current log): $(grep -c 'SSE Chat \[' $L)"; grep 'SSE Chat \[' $L | tail -5 | cut -c1-170 | sed -E 's/[A-Za-z0-9_.-]{28,}/<tok>/g'
 echo "== long run_command tool calls today (timeout >= 30):"; grep -E "^\[$(date -u +%Y-%m-%d)" $L | grep run_command | awk '{ if (match($0, /"timeout": ?[0-9]+/)) { t=substr($0, RSTART, RLENGTH); gsub(/[^0-9]/,"",t); if (t+0>=30) print substr($0,1,26), "timeout", t } }' | tail -8
 echo "== warren.log last 4:"; tail -4 $L | cut -c1-160
 echo "== SSE/connection errors (current log): $(grep -cE 'SSE Chat error|AggregateError|ECONN|ETIMEDOUT' $L)"; grep -E 'SSE Chat error|AggregateError|ECONN|ETIMEDOUT' $L | tail -4 | cut -c1-160
