@@ -1,0 +1,9 @@
+echo "== $(date -u +%H:%M:%S) pdftotext on new pod:"; which pdftotext || echo "pdftotext: not found"; dpkg -l poppler-utils 2>/dev/null | tail -1 | cut -c1-80; python3 -c "import fitz; print('pymupdf', fitz.__doc__[:40])" 2>/dev/null || echo "pymupdf: no"; python3 -c "import pypdf; print('pypdf', pypdf.__version__)" 2>/dev/null || echo "pypdf: no"
+echo "== gateway pdf handling (pdftotext lines + fallback):"; cd /root/warren-gateway && grep -n 'pdftotext' warren_gateway.mjs | cut -c1-150 | head -8; N=$(grep -n 'pdftotext failed' warren_gateway.mjs | head -1 | cut -d: -f1); [ -n "$N" ] && sed -n "$((N-14)),$((N+14))p" warren_gateway.mjs | cut -c1-150
+echo "== what happened to the 23:41 PDF turn (lines 23:41:50-23:42:30):"; awk '/^\[2026-12-06T23:41:5/||/^\[2026-12-06T23:42:[0-2]/' /root/supervisor/logs/warren.log | grep -vE 'sk-ant|ASC_' | grep -iE 'pdf|document|attach|image|media' | cut -c1-170 | head -10
+echo "== apt availability + container disk:"; df -h / | tail -1; apt-cache policy poppler-utils 2>/dev/null | head -3; ls /var/lib/apt/lists 2>/dev/null | wc -l
+echo "== boot/recover scripts apt lines:"; grep -n 'apt' /workspace/warren_boot.sh /workspace/warren_recover.sh 2>/dev/null | cut -c1-150 | head -8
+echo "== other CLI tools the gateway spawns (spawnSync/execSync binaries) and presence:"; for b in pdftotext pdftoppm ffmpeg ffprobe convert magick tesseract sox node python3 rsync git; do printf "%s=%s " $b "$(command -v $b >/dev/null && echo yes || echo NO)"; done; echo
+echo "== ai_field_weekly EPIPE context (23:09:30-23:10:30):"; awk '/^\[2026-12-06T23:09:[3-5]/||/^\[2026-12-06T23:10:[0-3]/' /root/supervisor/logs/warren.log | grep -E 'ai_field_weekly|EPIPE|heartbeat' | cut -c1-160 | head -8
+echo "== backup dir mtimes:"; ls -ld --time-style=full-iso /workspace/warren-backups/warren-backup-2026120[456] | awk '{print $6, $7, $9}'
+echo "== PDFTOTEXT DONE"
