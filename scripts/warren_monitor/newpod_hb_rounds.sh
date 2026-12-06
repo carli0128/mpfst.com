@@ -1,10 +1,13 @@
-cd /root/warren-gateway; L=/root/supervisor/logs/warren.log
-echo "== $(date -u +%H:%M:%S) heartbeat 'Round N' lines per hour today (model success proxy):"; grep -E '^\[2026-12-06T[0-9:.]+Z\] \[heartbeat\] \[[a-z_]+\] Round ' $L | cut -c13-14 | sort | uniq -c | tr '\n' ' '; echo
-echo "== heartbeat 'Running:' per hour today:"; grep -E '^\[2026-12-06T[0-9:.]+Z\] \[heartbeat\] Running:' $L | cut -c13-14 | sort | uniq -c | tr '\n' ' '; echo
-echo "== heartbeat Round lines: last before / first after the marker 2026-12-06T09:19:"; grep -E '\[heartbeat\] \[[a-z_]+\] Round ' $L | awk '$1 < "[2026-12-06T09:19"' | tail -1 | cut -c1-120; grep -E '\[heartbeat\] \[[a-z_]+\] Round ' $L | awk '$1 > "[2026-12-06T09:19"' | head -1 | cut -c1-120
-echo "== how runHeartbeatTask handles an API error (lines after the fetchJSON call):"; B=$(grep -n 'async function runHeartbeatTask' warren_gateway.mjs | head -1 | cut -d: -f1); sed -n "$((B+46)),$((B+75))p" warren_gateway.mjs | grep -nE 'resp|error|throw|content|catch|log\(' | cut -c1-150 | head -14
-echo "== [heartbeat] Error lines today:"; grep -cE '\[heartbeat\] (Error|Task error|Manual run error)' $L; grep -E '\[heartbeat\] (Error|Task error)' $L | tail -3 | cut -c1-160
-echo "== task-engine: what does it log on success, and task-engine lines since 02:00?"; grep -nE "console\.(log|error)\('\[task-engine\]" warren_task_engine.mjs | cut -c1-140 | head -8; echo "-- task-engine lines in log 19:30-20:00:"; awk '/^\[2026-12-06T02:0/{f=1} f' $L | grep -E 'task-engine|\[tasks\]' | cut -c1-150 | head -5
-echo "== gmail personal token error count today / first:"; grep -c 'personal token error' $L; grep 'personal token error' $L | head -1 | cut -c1-120
-echo "== anything new since 09:19 (secrets filtered):"; awk -v m="[2026-12-06T09:19" '!f && substr($0,1,length(m))>=m{f=1} f' $L | grep -vE 'sk-ant|ASC_|EPERM|copyFileSync|ModuleJob|ModuleLoader|asyncRunEntry|archive_memory.mjs:' | cut -c1-150 | tail -40
+D=2026-12-06
+M="[2026-12-06T09:19"
+L=/root/supervisor/logs/warren.log
+A() { awk -v m="$M" '/^\[20[0-9][0-9]-/ && !f && substr($0,1,length(m))>=m{f=1} f' $L; }
+echo "== $(date -u +%H:%M:%S) heartbeat 'Round N' lines per hour $D (model success proxy):"; grep -E "^\[${D}T[0-9:.]+Z\] \[heartbeat\] \[[a-z_]+\] Round " $L | cut -c13-14 | sort | uniq -c | tr '\n' ' '; echo
+echo "== heartbeat 'Running:' per hour $D:"; grep -E "^\[${D}T[0-9:.]+Z\] \[heartbeat\] Running:" $L | cut -c13-14 | sort | uniq -c | tr '\n' ' '; echo
+echo "== heartbeat Round lines: last before / first after marker $M:"; grep -E '\[heartbeat\] \[[a-z_]+\] Round ' $L | awk -v m="$M" '$1 < m' | tail -1 | cut -c1-120; grep -E '\[heartbeat\] \[[a-z_]+\] Round ' $L | awk -v m="$M" '$1 > m' | head -1 | cut -c1-120
+echo "== [heartbeat] Error lines (current log count / last 3):"; grep -cE '\[heartbeat\] (Error|Task error|Manual run error)' $L; grep -E '\[heartbeat\] (Error|Task error)' $L | tail -3 | cut -c1-160
+echo "== task-engine lines since marker:"; A | grep -E 'task-engine|\[tasks\]' | cut -c1-150 | head -5
+echo "== credit/API error lines since marker (timestamped or not):"; A | grep -E 'credit balance|Anthropic [45][0-9][0-9]|Haiku API error|Haiku call failed' | cut -c1-150 | tail -5
+echo "== gmail personal token error count (current log) / last:"; grep -c 'personal token error' $L; grep 'personal token error' $L | tail -1 | cut -c1-120
+echo "== anything new since $M (routine + secrets filtered):"; A | grep -vE 'sk-ant|ASC_|EPERM|copyFileSync|ModuleJob|ModuleLoader|asyncRunEntry|archive_memory.mjs:|MEMORY archive failed|\[identity\] Loaded|Coherence sweep|Worldview refreshed|Live brain digest|Brain context refreshed|\[heartbeat\] (Running:|\[[a-z_]+\] (Round|Toolset))|\[tool\] (Executing|Truncating)|\[notify\] SSE client|\[office\] Network OK|\[field\] widget|\[ws\] WebSocket|\[cost\]|\[cache|\[thinking\]|\[refresh\]|\[digest\]|\[gate\]|\[context\]|\[liveact\]|\[apns\]|\[skills\]|\[bootstrap\]|\[startup\]|\[vantage-pulse\]|^\s*$' | cut -c1-160 | tail -40
 echo "== HBROUNDS DONE"
