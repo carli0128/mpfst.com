@@ -11,7 +11,7 @@ sleep 20; echo "== events after 20 s:"; grep -E '^max' /sys/fs/cgroup/memory.eve
 echo "== geesefs process (rss MB, etimes) + mount health:"; ps -eo pid,etimes,rss,args | grep -E '[g]eesefs' | awk '{printf "  pid %s up %ss rss %d MB\n", $1, $2, $3/1024}'; timeout 10 ls /workspace/gia-corpus >/dev/null 2>&1 && echo "  ls /workspace/gia-corpus OK" || echo "  ls /workspace/gia-corpus FAILED/timeout"
 echo "== geesefs/fuse errors last hour (dmesg + fuse_watchdog log tail 2):"; dmesg 2>/dev/null | grep -iE 'fuse|geesefs|out of memory|oom' | tail -3; tail -2 /root/supervisor/logs/fuse_watchdog.log 2>/dev/null | cut -c1-140
 echo "== warren.log ENOTCONN/EIO today:"; grep -E '^\[2026-12-06' /root/supervisor/logs/warren.log | grep -cE 'ENOTCONN|EIO|Transport endpoint'
-echo "== gateway node rss/fds:"; grep VmRSS /proc/3337341/status; ls /proc/3337341/fd | wc -l
+echo "== gateway node rss/fds:"; NP=$(pgrep -f '^node warren_gateway.mjs' | head -1); echo "node pid $NP"; grep VmRSS /proc/$NP/status; ls /proc/$NP/fd | wc -l
 echo "== scheduled_restart.log tail 3:"; tail -3 /root/warren-gateway/logs/scheduled_restart.log 2>/dev/null | cut -c1-140
 echo "== files modified under /root/warren-gateway in last 90 min (top 12, no node_modules/logs):"; find /root/warren-gateway -maxdepth 2 -type f -mmin -90 -not -path '*/node_modules/*' -not -path '*/logs/*' -not -name '*.log' -printf '%TY-%Tm-%Td %TH:%TM %p\n' 2>/dev/null | sort | tail -12
 echo "== GREPMEM DONE"

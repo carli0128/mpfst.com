@@ -1,8 +1,8 @@
 L=/root/supervisor/logs/warren.log
-echo "== $(date -u +%H:%M:%S) TRADING TURN lines today: $(grep -c '^\[2026-12-07.*\[TRADING TURN\]' $L) | total in log: $(grep -c '\[TRADING TURN\]' $L)"
-grep '\[TRADING TURN\]' $L | tail -6 | grep -viE 'sk-ant|token' | cut -c1-170
+echo "== $(date -u +%H:%M:%S) TRADING TURN lines today: $(grep -c '^\[2026-12-07.*\[TRADING TURN' $L) | total in log: $(grep -c '\[TRADING TURN' $L)"
+grep '\[TRADING TURN' $L | tail -6 | grep -viE 'sk-ant|token' | cut -c1-170
 echo "== trading/guardian lines since 14:25 (filtered, 170 chars):"
-grep -E '\[trading\]|\[guardian\]|trading_guardian|\[bear_desk\]|\[daily_turn\]' $L | awk '$1 > "[2026-12-07T14:25"' | grep -viE 'sk-ant|token' | tail -12 | cut -c1-170
+grep -E 'TRADING TURN|\[TRADE\]|source: trading|Trading (open|event|manage)' $L | awk '$1 > "[2026-12-07T14:25"' | grep -viE 'sk-ant|token' | tail -12 | cut -c1-170
 echo "== cannot-cd /root/public count (6 at 13:00):"; grep -c "can't cd to /root/public" $L
 echo "== heartbeat Running lines 14:25-15:50:"
 grep -E '^\[2026-12-07T1(4:[2-5]|5:[0-5])' $L | grep '\[heartbeat\] Running:' | cut -c1-110
