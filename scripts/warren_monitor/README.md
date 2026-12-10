@@ -14,3 +14,9 @@ the two files are byte-identical.
   They use the current UTC date, so no edits are needed day to day.
 - Secrets are never printed: API keys are masked, `.env` values are hashed or
   masked, and the Anthropic key check only reports the HTTP status.
+- `newpod_probeA.sh` (mount, fuse_watchdog, trading_guardian, backups, cgroup
+  memory, credit refusals, Claude Code jobs) and `newpod_probeB.sh` (chat turns
+  and costs, run_command freezes, heartbeat rounds, trading, gateway stability)
+  are the per-check-in ad-hoc probes. Before each run set the marker `M=` (the
+  previous probe time) in both, plus `ts>=` / `== FREEZES since` in probeB.sh and
+  the `-newermt` of the "markers newer than M" line in probeA.sh.
