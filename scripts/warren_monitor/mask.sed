@@ -51,3 +51,5 @@ s/(\[session\] Session processed: ").*/\1<title omitted>"/
 s/(\[session\] Session ")[^"]*(" stored.*)/\1<title omitted>\2/
 s/\b[0-9]{4} ?\(?REV ?[0-9]+\)?/<job>/g
 s/(\[NOISE GATE\] Fired).*provocations:.*/\1: provocations <text omitted>/
+s/(\[referent\] [A-Z]+ [a-z_]+ on [a-z0-9-]+ \([^)]*\):) asked .*/\1 asked <task omitted>/
+s/(MANAGE [A-Z]+).*/\1 <detail omitted>/
