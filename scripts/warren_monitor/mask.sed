@@ -19,7 +19,9 @@ s/(NOTIFY \[[a-z_]+\]:).*/\1 <content omitted>/
 s/(\[tool\] Executing: [a-z_]+).*/\1 <args omitted>/
 s/(\[tool\] Truncating [a-z_]+ result).*/\1 <rest omitted>/
 s/(\[consciousness\] Observation recorded: ).*/\1<omitted>/
-s/(File uploaded: |Attached image: |Attachment )[^ ]+/\1<file omitted>/
+s/(File uploaded: |Attached image: |Attachment ).*/\1<file omitted>/
+s/(\[field\] (png|jpe?g|webp|heic) → JPEG: ).*/\1<file omitted>/
+s/(\[field\] [a-z]+ → [A-Za-z]+: ).*/\1<file omitted>/
 s/(\[verify\]   \[[a-z]+\] Claimed ).*/\1<claim omitted>/
 s/(\[initiative\] proposed: ).*/\1<title omitted>/
 s/(Created goal: goal_[0-9a-z_]+ ).*/\1<title omitted>/
