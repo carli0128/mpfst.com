@@ -55,3 +55,5 @@ s/\b[0-9]{4} ?\(?REV ?[0-9]+\)?/<job>/g
 s/(\[NOISE GATE\] Fired).*provocations:.*/\1: provocations <text omitted>/
 s/(\[referent\] [A-Z]+ [a-z_]+ on [a-z0-9-]+ \([^)]*\):) asked .*/\1 asked <task omitted>/
 s/(MANAGE [A-Z]+).*/\1 <detail omitted>/
+s/(SSE Chat \[)[^]]*$/\1<mailbox>/
+s/(\[DeviceAction\] .* for: ).*/\1<text omitted>/

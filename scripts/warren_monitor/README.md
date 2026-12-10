@@ -24,3 +24,5 @@ the two files are byte-identical.
 ### Check-in 462 (Dec 10)
 - `newpod_probeB.sh`: the FREEZES grep now covers the whole day (`^\[2026-12-10T`); the old `(0[0-9]|1[0-9])` hour group missed freezes after 20:00 UTC.
 - `newpod_capwatch.sh`: 40-s cap-watch sampler (cgroup memory/events/pressure, the heavy user process tree by comm + argv0 + arg COUNT only, local /health + backlog, ws lines per minute, freezes since a marker, per-turn last cost, guardian counts, the running CC job, then a 20-s re-sample). Marker times and pids inside are per-run values; edit before use. It never prints process arguments.
+
+- 2026-12-10 21:5x UTC: mask.sed lines 58–59 blank an unclosed `SSE Chat [` channel name (left by a truncating cut) and the user text after `[DeviceAction] … for:`; newpod_capwatch463.sh / newpod_capwatch464.sh are the 463/464 follow-up samplers (argv0 + arg count only, .env variable names only).
