@@ -20,3 +20,7 @@ the two files are byte-identical.
   are the per-check-in ad-hoc probes. Before each run set the marker `M=` (the
   previous probe time) in both, plus `ts>=` / `== FREEZES since` in probeB.sh and
   the `-newermt` of the "markers newer than M" line in probeA.sh.
+
+### Check-in 462 (Dec 10)
+- `newpod_probeB.sh`: the FREEZES grep now covers the whole day (`^\[2026-12-10T`); the old `(0[0-9]|1[0-9])` hour group missed freezes after 20:00 UTC.
+- `newpod_capwatch.sh`: 40-s cap-watch sampler (cgroup memory/events/pressure, the heavy user process tree by comm + argv0 + arg COUNT only, local /health + backlog, ws lines per minute, freezes since a marker, per-turn last cost, guardian counts, the running CC job, then a 20-s re-sample). Marker times and pids inside are per-run values; edit before use. It never prints process arguments.
