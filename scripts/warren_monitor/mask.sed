@@ -50,3 +50,4 @@ s/\b(GIA|gia) [0-9]{3,5}( \(REV [0-9]+\))?/\1 <job>/g
 s/(\[session\] Session processed: ").*/\1<title omitted>"/
 s/(\[session\] Session ")[^"]*(" stored.*)/\1<title omitted>\2/
 s/\b[0-9]{4} ?\(?REV ?[0-9]+\)?/<job>/g
+s/(\[NOISE GATE\] Fired).*provocations:.*/\1: provocations <text omitted>/
