@@ -40,3 +40,10 @@ s/(armed restart of [a-z_]+ in [0-9]+s — reason: [0-9:]+ ET)[^|]*/\1 <reason o
 s/https?:\/\/[^ "]+/<url omitted>/g
 s/("(summary|title|reason|note|message|prompt|task)": ?").*/\1<omitted>/
 /DUPLICATE CHECK|DUPLICATE PREVENTED|NEEDS REVIEW|customer name|Card already exists|Contact Form|matching card/d
+s/(\[correction\] Detected correction \[[a-z_]+\]: ).*/\1<text omitted>/
+s/(\[referent\] claude_code on [a-z-]+: [a-z]+ \([^)]*\) — ).*/\1<task omitted>/
+s/^(\s*cc_async_[0-9]+ cancelled).*/\1 <reason omitted>/
+s/((cancelReason|cancel_reason|"error")[ =:]+).*/\1<reason omitted>/
+s/(run_revise\.py|run_pass\.py|gia_draft\.py|gia_revise\.py) .*/\1 <args omitted>/
+s/ops_(before|after)_[0-9]+\.json/<file omitted>/g
+s/\b(GIA|gia) [0-9]{3,5}( \(REV [0-9]+\))?/\1 <job>/g
