@@ -57,3 +57,4 @@ s/(\[referent\] [A-Z]+ [a-z_]+ on [a-z0-9-]+ \([^)]*\):) asked .*/\1 asked <task
 s/(MANAGE [A-Z]+).*/\1 <detail omitted>/
 s/(SSE Chat \[)[^]]*$/\1<mailbox>/
 s/(\[DeviceAction\] .* for: ).*/\1<text omitted>/
+s/(\[outcome\] ).*/\1<text omitted>/

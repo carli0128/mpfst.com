@@ -1,4 +1,4 @@
-L=/root/supervisor/logs/warren.log; M="[2026-12-10T20:22"; R="[2026-12-09T10:59"; O=/root/supervisor/logs/options_scanner.log
+L=/root/supervisor/logs/warren.log; M="[2026-12-10T21:40"; R="[2026-12-09T10:59"; O=/root/supervisor/logs/options_scanner.log
 aft() { awk -v m="$M" '$1 ~ /^\[2026/ && $1 > m' $L; }
 echo "== TURNS after M $(date -u +%T)"; aft | grep -E 'SSE Chat \[' | grep -oE '^\[[^]]*\] \[control\] SSE Chat \[[^]]*\]' | cut -c1-60
 echo "-- cost rounds"; aft | grep -E '\[cost\] SSE round|SSE Chat \[' | grep -oE '^\[[^]]*\] \[cost\] SSE round [0-9]+: ~\$[0-9.]+|^\[[^]]*\] \[control\] SSE Chat \[[^]]*\]' | cut -c1-70 | tail -40
@@ -9,7 +9,7 @@ echo "-- tool histogram"; aft | grep -oE '\[tool\] Executing: [a-z_]+' | awk '{p
 echo "SSE Chat total: $(grep -c 'SSE Chat \[' $L) dec10 web turns: $(grep '^\[2026-12-10' $L | grep -c 'SSE Chat \[web')"
 echo "-- per-turn last cost"; grep '^\[2026-12-10' $L | grep -E '\[cost\] SSE round|SSE Chat \[web' | awk '/SSE Chat \[web/ {if(t!="") print t, c; t=substr($1,2,19); c=0; next} /SSE round/ {match($0,/~\$[0-9.]+/); c=substr($0,RSTART+2,RLENGTH-2)} END{if(t!="") print t, c}' | awk '{s+=$2; a[NR]=$0} END{for(i=NR-3;i<=NR;i++) if(i>0) print a[i]; printf "SUM %.2f over %d turns\n", s, NR}'
 echo "extraction failed dec10: $(grep '^\[2026-12-10' $L | grep -c 'Extraction failed') sessions processed dec10: $(grep '^\[2026-12-10' $L | grep -c 'Session processed')"
-echo "== FREEZES since 20:22"; grep -nE '^\[2026-12-10T' $L | python3 -c '
+echo "== FREEZES since 21:40"; grep -nE '^\[2026-12-10T' $L | python3 -c '
 import sys,re
 prev=None; pts=None; prevline=""
 for l in sys.stdin:
@@ -17,7 +17,7 @@ for l in sys.stdin:
     if not m: continue
     ts=m.group(2)[11:]
     h,mi,s=map(int,ts.split(":")); t=h*3600+mi*60+s
-    if prev is not None and ts>="20:22:00":
+    if prev is not None and ts>="21:40:00":
         gap=t-prev
         if gap>=15 and "[tool] Executing: run_command" in prevline:
             print(f"{pts} gap {gap}s")
@@ -54,5 +54,5 @@ echo "-- GPU $(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,nohe
 echo "orphan 2912285 etimes: $(ps -o etimes= -p 2912285 2>/dev/null | tr -d ' ') 8894: $(curl -s -o /dev/null -w '%{http_code}' -m 5 localhost:8894/health)"
 echo "MEMORY.md: $(stat -c '%s %y' /root/warren-gateway/identity/MEMORY.md | cut -c1-28) Created goal after M: $(aft | grep -c 'Created goal')"
 echo "-- ws clients after M"; aft | grep -E 'SSE client|\[ws\].*(connect|client)' | cut -c1-90 | tail -4
-echo "-- anything new after M"; aft | grep -vE '\[identity\]|MEMORY archive|\[consciousness\]|SSE client|\[apns\]|\[liveact\]|push token|\[task-engine\]|\[initiative\]|INITIATIVE|\[skills\]|\[referent\]|\[vendor_llm\]|\[heartbeat\]|\[tool\]|\[cost\]|\[session\]|negation|\[widget\]|\[spatial\]|\[cc_async\]|\[CC\]|SSE Chat|\[digest\]|\[refresh\]|\[office\]|\[field\]|\[ws\]|\[gia_ops\]|\[notify\] (SSE|Task)|\[cache\]|\[cache-probe\]|\[gate\]|\[context\]|\[thinking\]|\[vantage-pulse\]|\[negation-gate\]|\[noise-gate\]|\[primer\]|\[trading\]|\[market\]|\[guardian\]|\[procmem\]|\[outcomes\]|\[glasses_vlm\]|\[glasses\]|\[glasses_tts\]|\[voice\]|\[correction\]|Attached|File uploaded|\[verify\]|\[drafting\]' | cut -c1-150 | tail -30
+echo "-- anything new after M"; aft | grep -vE '\[identity\]|MEMORY archive|\[consciousness\]|SSE client|\[apns\]|\[liveact\]|push token|\[task-engine\]|\[initiative\]|INITIATIVE|\[skills\]|\[referent\]|\[vendor_llm\]|\[heartbeat\]|\[tool\]|\[cost\]|\[session\]|negation|\[widget\]|\[spatial\]|\[cc_async\]|\[CC\]|SSE Chat|\[digest\]|\[refresh\]|\[office\]|\[field\]|\[ws\]|\[gia_ops\]|\[notify\] (SSE|Task)|\[cache\]|\[cache-probe\]|\[gate\]|\[context\]|\[thinking\]|\[vantage-pulse\]|\[negation-gate\]|\[noise-gate\]|\[primer\]|\[trading\]|\[market\]|\[guardian\]|\[procmem\]|\[outcomes\]|\[outcome\]|\[glasses_vlm\]|\[glasses\]|\[glasses_tts\]|\[voice\]|\[correction\]|Attached|File uploaded|\[verify\]|\[drafting\]' | cut -c1-150 | tail -30
 echo "warren.log: $(stat -c %s $L) last: $(tail -1 $L | cut -c1-21)"; echo "B DONE $(date -u +%T)"
