@@ -1,4 +1,4 @@
-L=/root/supervisor/logs/warren.log; M="[2026-12-11T05:00"; R="[2026-12-09T10:59"; O=/root/supervisor/logs/options_scanner.log
+L=/root/supervisor/logs/warren.log; M="[2026-12-11T05:40"; R="[2026-12-09T10:59"; O=/root/supervisor/logs/options_scanner.log
 aft() { awk -v m="$M" '$1 ~ /^\[2026/ && $1 > m' $L; }
 echo "== TURNS after M $(date -u +%T)"; aft | grep -E 'SSE Chat \[' | grep -oE '^\[[^]]*\] \[control\] SSE Chat \[[^]]*\]' | cut -c1-60
 echo "-- cost rounds"; aft | grep -E '\[cost\] SSE round|SSE Chat \[' | grep -oE '^\[[^]]*\] \[cost\] SSE round [0-9]+: ~\$[0-9.]+|^\[[^]]*\] \[control\] SSE Chat \[[^]]*\]' | cut -c1-70 | tail -40
@@ -9,7 +9,7 @@ echo "-- tool histogram"; aft | grep -oE '\[tool\] Executing: [a-z_]+' | awk '{p
 echo "SSE Chat total: $(grep -c 'SSE Chat \[' $L) dec11 web turns: $(grep '^\[2026-12-11' $L | grep -c 'SSE Chat \[web')"
 echo "-- per-turn last cost"; grep '^\[2026-12-11' $L | grep -E '\[cost\] SSE round|SSE Chat \[web' | awk '/SSE Chat \[web/ {if(t!="") print t, c; t=substr($1,2,19); c=0; next} /SSE round/ {match($0,/~\$[0-9.]+/); c=substr($0,RSTART+2,RLENGTH-2)} END{if(t!="") print t, c}' | awk '{s+=$2; a[NR]=$0} END{for(i=NR-3;i<=NR;i++) if(i>0) print a[i]; printf "SUM %.2f over %d turns\n", s, NR}'
 echo "extraction failed dec11: $(grep '^\[2026-12-11' $L | grep -c 'Extraction failed') sessions processed dec11: $(grep '^\[2026-12-11' $L | grep -c 'Session processed')"
-echo "== FREEZES since 05:00"; grep -nE '^\[2026-12-1[01]T' $L | python3 -c '
+echo "== FREEZES since 05:40"; grep -nE '^\[2026-12-1[01]T' $L | python3 -c '
 import sys,re
 prev=None; pts=None; prevline=""
 for l in sys.stdin:
@@ -17,7 +17,7 @@ for l in sys.stdin:
     if not m: continue
     full=m.group(2); ts=full[11:]; d=int(full[9])
     h,mi,s=map(int,ts.split(":")); t=d*86400+h*3600+mi*60+s
-    if prev is not None and full>="2026-12-11T05:00:00":
+    if prev is not None and full>="2026-12-11T05:40:00":
         gap=t-prev
         if gap>=15 and "[tool] Executing: run_command" in prevline:
             print(f"{pts} gap {gap}s")

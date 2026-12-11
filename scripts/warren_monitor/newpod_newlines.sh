@@ -1,4 +1,4 @@
-M="[2026-12-11T05:00"
+M="[2026-12-11T05:40"
 L=/root/supervisor/logs/warren.log
 A() { awk -v m="$M" '/^\[20[0-9][0-9]-/ && !f && substr($0,1,length(m))>=m{f=1} f' $L; }
 echo "== $(date -u +%H:%M:%S) lines since $M by tag (top 25):"; A | grep -oE '^\[[^]]+\] \[[a-zA-Z_-]+\]' | awk '{print $2}' | sort | uniq -c | sort -rn | head -25 | tr '\n' ' '; echo
