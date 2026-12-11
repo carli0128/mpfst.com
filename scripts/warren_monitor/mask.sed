@@ -58,3 +58,5 @@ s/(MANAGE [A-Z]+).*/\1 <detail omitted>/
 s/(SSE Chat \[)[^]]*$/\1<mailbox>/
 s/(\[DeviceAction\] .* for: ).*/\1<text omitted>/
 s/(\[outcome\] ).*/\1<text omitted>/
+s/(<path omitted>).*/\1 <args omitted>/
+s/(tools\/[a-z]+_)[0-9]{3,}(\.py)/\1<n>\2/

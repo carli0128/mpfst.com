@@ -1,11 +1,11 @@
-L=/root/supervisor/logs/warren.log; C=/root/warren-gateway/cc_logs; M="[2026-12-10T23:35"; G=/root/supervisor/logs/trading_guardian.log; S=/root/supervisor/logs/supervisor.log; W=/root/supervisor/logs/fuse_watchdog.log; J=/root/warren-gateway/jobs; cg=/sys/fs/cgroup
+L=/root/supervisor/logs/warren.log; C=/root/warren-gateway/cc_logs; M="[2026-12-11T01:33"; G=/root/supervisor/logs/trading_guardian.log; S=/root/supervisor/logs/supervisor.log; W=/root/supervisor/logs/fuse_watchdog.log; J=/root/warren-gateway/jobs; cg=/sys/fs/cgroup
 aft() { awk -v m="$M" '$1 ~ /^\[2026/ && $1 > m' $L; }
 echo "== MOUNT $(date -u +%T)"; grep ' /workspace ' /proc/mounts | cut -c1-70; echo "corpus entries: $(ls /workspace/gia-corpus | wc -l) env byte: $(head -c 1 /workspace/.env | wc -c)"
 echo "== WATCHDOG"; echo "ALERT after 19:00 ET Dec9: $(awk '$1" "$2 >= "2026-12-09 19:00:00"' $W | grep -cE 'ALERT|probe fail')"; echo "mirror err total: $(grep -c 'mirror error' $W) code24: $(grep -c 'code 24' $W) last: $(grep 'mirror error' $W | tail -1 | cut -c1-19) mtime: $(stat -c '%y' $W | cut -c12-19) lines: $(wc -l < $W)"
-echo "== TRANSPORT dec10: $(grep '^\[2026-12-10' $S | grep -c 'Transport endpoint') last: $(grep '^\[2026-12-10' $S | grep 'Transport endpoint' | tail -1 | cut -c1-21)"
+echo "== TRANSPORT dec11: $(grep '^\[2026-12-11' $S | grep -c 'Transport endpoint') last: $(grep '^\[2026-12-11' $S | grep 'Transport endpoint' | tail -1 | cut -c1-21)"
 echo "== GUARDIAN"; curl -s localhost:9999/status | python3 -c 'import sys,json; d=json.load(sys.stdin); s=d["services"]["trading_guardian"]; print({k:s.get(k) for k in ("status","pid","restart_count","uptime_seconds","last_exit_code")})'
 ps -o pid,ppid,etimes,comm -p 2357655,2357656 2>/dev/null
-echo "glog lines: $(wc -l < $G) last: $(tail -1 $G | awk '{print $1,$2}') dec10 lines: $(grep -c '^2026-12-10' $G)"; grep '^2026-12-10' $G | awk '{print $1,$2,$3}' | tail -4
+echo "glog lines: $(wc -l < $G) last: $(tail -1 $G | awk '{print $1,$2}') dec11 lines: $(grep -c '^2026-12-11' $G)"; grep '^2026-12-11' $G | awk '{print $1,$2,$3}' | tail -4
 echo "positional post-restart: $(awk '/^2026-12-10 10:06:26/{f=1} f' $G | wc -l) errclass: $(awk '/^2026-12-10 10:06:26/{f=1} f' $G | grep -cE 'Traceback|Error|Exception|CRITICAL')"; awk '/^2026-12-10 10:06:26/{f=1} f' $G | grep -E 'Traceback|Error|Exception|CRITICAL' | cut -c1-70
 ls -la --time-style=+%T /workspace/trading/public_daily | grep -E ' (guardian_state.json|guardian.py|entitlements.json|ledger.jsonl)$' | awk '{print $5,$6,$7}'
 ls -ld --time-style=+%T /workspace/trading/public_daily/tests /workspace/trading/public_daily/__pycache__ | awk '{print $6,$7}'
@@ -26,8 +26,8 @@ echo "-- go2rtc fds: $(ls /proc/1931922/fd | wc -l) rss: $(grep VmRSS /proc/1931
 df -h / | tail -1
 echo "== CREDIT"; echo "(1) strict files: $(grep -il 'credit balance is too low' $C/* 2>/dev/null | wc -l)"; echo "(2) strict after M: $(aft | grep -i 'credit' | grep -vE '\[tool\] Executing|\[consciousness\]|\[notify\]|\[apns\]|\[task-engine\]|\[initiative\]|\[heartbeat\] NOTIFY' | wc -l)"; echo "(3) newer files: $(find $C -newermt '2026-12-08 21:54:30' -type f 2>/dev/null | xargs -r grep -il 'credit balance is too low' 2>/dev/null | wc -l)"
 ls -la --time-style=+%T $C | grep -E 'cc_async_1796(8[89]|9)' | awk '{print $6,$5,$7}'
-echo "markers newer than M: $(find $C -newermt '2026-12-10 23:35:00' -type f 2>/dev/null | xargs -r grep -ilE 'credit|insufficient|billing' 2>/dev/null | wc -l)"
-echo "== PIDS $(cat $cg/pids.current)/$(cat $cg/pids.max) EAGAIN today: $(grep '^\[2026-12-10' $L | grep -c EAGAIN) cannot fork: $(grep -c 'Cannot fork' $L)"
+echo "markers newer than M: $(find $C -newermt '2026-12-11 01:33:00' -type f 2>/dev/null | xargs -r grep -ilE 'credit|insufficient|billing' 2>/dev/null | wc -l)"
+echo "== PIDS $(cat $cg/pids.current)/$(cat $cg/pids.max) EAGAIN today: $(grep '^\[2026-12-11' $L | grep -c EAGAIN) cannot fork: $(grep -c 'Cannot fork' $L)"
 echo "survey2cad: $(pgrep -fc survey2cad) bakeoff: $(pgrep -fc run_agent.py) preflight: $(pgrep -fc preflight)"
 echo "== CC JOBS"; python3 - <<'PY'
 import json,os,time
@@ -40,7 +40,7 @@ for e in items:
     if not isinstance(e,dict): continue
     jid = str(e.get("id") or e.get("jobId") or "")
     created = str(e.get("createdAt",""))
-    if not created.startswith("2026-12-10"): continue
+    if not created.startswith("2026-12-11"): continue
     d = J+"/"+jid if os.path.isdir(J+"/"+jid) else J+"/cc_async_"+jid
     try: jj=json.load(open(d+"/job.json"))
     except Exception: jj={}
