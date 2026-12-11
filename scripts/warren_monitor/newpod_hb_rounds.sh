@@ -1,5 +1,5 @@
 D=2026-12-11
-M="[2026-12-11T05:40"
+M="[2026-12-11T06:20"
 L=/root/supervisor/logs/warren.log
 A() { awk -v m="$M" '/^\[20[0-9][0-9]-/ && !f && substr($0,1,length(m))>=m{f=1} f' $L; }
 echo "== $(date -u +%H:%M:%S) heartbeat 'Round N' lines per hour $D (model success proxy):"; grep -E "^\[${D}T[0-9:.]+Z\] \[heartbeat\] \[[a-z_]+\] Round " $L | cut -c13-14 | sort | uniq -c | tr '\n' ' '; echo
