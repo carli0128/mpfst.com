@@ -62,3 +62,6 @@ s/(<path omitted>).*/\1 <args omitted>/
 s/(tools\/[a-z]+_)[0-9]{3,}(\.py)/\1<n>\2/
 s/(\[control\] STT [^"]*NORMALIZED ").*/\1<transcript omitted>"/
 s/(\[control\] Transcribe: result len=[0-9]+ text=).*/\1<transcript omitted>/
+s/^• [0-9]{3}-[0-9]{3}-[0-9]{4}.*/• <call-qa line omitted>/
+s/^(FLAG|Messages|Funnel): .*/\1: <call-qa text omitted>/
+s/\b[0-9]{3}-[0-9]{3}-[0-9]{4}\b/<phone omitted>/g
