@@ -67,3 +67,4 @@ s/^(FLAG|Messages|Funnel): .*/\1: <call-qa text omitted>/
 s/\b[0-9]{3}-[0-9]{3}-[0-9]{4}\b/<phone omitted>/g
 s/^(Issues: ).*/\1<call-qa content omitted>/
 s/^(Funnel( today)?: ).*/\1<call-qa content omitted>/
+s/(turn via gateway → [^ ]+) \([^)]*\)/\1 (<name omitted>)/
