@@ -60,3 +60,5 @@ s/(\[DeviceAction\] .* for: ).*/\1<text omitted>/
 s/(\[outcome\] ).*/\1<text omitted>/
 s/(<path omitted>).*/\1 <args omitted>/
 s/(tools\/[a-z]+_)[0-9]{3,}(\.py)/\1<n>\2/
+s/(\[control\] STT [^"]*NORMALIZED ").*/\1<transcript omitted>"/
+s/(\[control\] Transcribe: result len=[0-9]+ text=).*/\1<transcript omitted>/
