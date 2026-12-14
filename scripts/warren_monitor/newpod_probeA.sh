@@ -1,4 +1,4 @@
-L=/root/supervisor/logs/warren.log; C=/root/warren-gateway/cc_logs; M="[2026-12-14T14:00"; G=/root/supervisor/logs/trading_guardian.log; S=/root/supervisor/logs/supervisor.log; W=/root/supervisor/logs/fuse_watchdog.log; J=/root/warren-gateway/jobs; cg=/sys/fs/cgroup
+L=/root/supervisor/logs/warren.log; C=/root/warren-gateway/cc_logs; M="[2026-12-14T14:30"; G=/root/supervisor/logs/trading_guardian.log; S=/root/supervisor/logs/supervisor.log; W=/root/supervisor/logs/fuse_watchdog.log; J=/root/warren-gateway/jobs; cg=/sys/fs/cgroup
 aft() { awk -v m="$M" '$1 ~ /^\[2026/ && $1 > m' $L; }
 echo "== MOUNT $(date -u +%T)"; grep ' /workspace ' /proc/mounts | cut -c1-70; echo "corpus entries: $(ls /workspace/gia-corpus | wc -l) env byte: $(head -c 1 /workspace/.env | wc -c)"
 echo "== WATCHDOG"; echo "ALERT after 19:00 ET Dec9: $(awk '$1" "$2 >= "2026-12-09 19:00:00"' $W | grep -cE 'ALERT|probe fail')"; echo "mirror err total: $(grep -c 'mirror error' $W) code24: $(grep -c 'code 24' $W) last: $(grep 'mirror error' $W | tail -1 | cut -c1-19) mtime: $(stat -c '%y' $W | cut -c12-19) lines: $(wc -l < $W)"
@@ -20,13 +20,13 @@ for l in sys.stdin:
     p=l.split()
     print(*(p[:4]+[os.path.basename(x) for x in p[4:6]]))
 '
-echo "node RSS: $(grep VmRSS /proc/1401101/status | awk '{print $2,$3}') fds: $(ls /proc/1401101/fd | wc -l)"
+echo "node RSS: $(grep VmRSS /proc/727386/status | awk '{print $2,$3}') fds: $(ls /proc/727386/fd | wc -l)"
 echo "-- supervisor after 00:35"; awk '$1" "$2 > "[2026-12-10 00:35:00]"' $S | grep -vE '\[(glasses_vlm|speaker_verify|lab_rtsp|lab_arm_tunnel|continuous_capture|vision|audio|homeassistant)\]' | cut -c1-120 | tail -8
 echo "-- go2rtc fds: $(ls /proc/1931922/fd | wc -l) rss: $(grep VmRSS /proc/1931922/status | awk '{print $2,$3}') closewait: $(ss -tanp 2>/dev/null | grep CLOSE-WAIT | grep -c go2rtc)"
 df -h / | tail -1
 echo "== CREDIT"; echo "(1) strict files: $(grep -il 'credit balance is too low' $C/* 2>/dev/null | wc -l)"; echo "(2) strict after M: $(aft | grep -i 'credit' | grep -vE '\[tool\] Executing|\[consciousness\]|\[notify\]|\[apns\]|\[task-engine\]|\[initiative\]|\[heartbeat\] NOTIFY' | wc -l)"; echo "(3) newer files: $(find $C -newermt '2026-12-08 21:54:30' -type f 2>/dev/null | xargs -r grep -il 'credit balance is too low' 2>/dev/null | wc -l)"
 ls -la --time-style=+%T $C | grep -E 'cc_async_1796(8[89]|9)' | awk '{print $6,$5,$7}'
-echo "markers newer than M: $(find $C -newermt '2026-12-14 14:00:00' -type f 2>/dev/null | xargs -r grep -ilE 'credit|insufficient|billing' 2>/dev/null | wc -l)"
+echo "markers newer than M: $(find $C -newermt '2026-12-14 14:30:00' -type f 2>/dev/null | xargs -r grep -ilE 'credit|insufficient|billing' 2>/dev/null | wc -l)"
 echo "== PIDS $(cat $cg/pids.current)/$(cat $cg/pids.max) EAGAIN today: $(grep '^\[2026-12-14' $L | grep -c EAGAIN) cannot fork: $(grep -c 'Cannot fork' $L)"
 echo "survey2cad: $(pgrep -fc survey2cad) bakeoff: $(pgrep -fc run_agent.py) preflight: $(pgrep -fc preflight)"
 echo "== CC JOBS"; python3 - <<'PY'

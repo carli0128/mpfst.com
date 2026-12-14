@@ -1,4 +1,4 @@
-L=/root/supervisor/logs/warren.log; M="[2026-12-14T14:00"; R="[2026-12-09T10:59"; O=/root/supervisor/logs/options_scanner.log
+L=/root/supervisor/logs/warren.log; M="[2026-12-14T14:30"; R="[2026-12-14T13:35"; O=/root/supervisor/logs/options_scanner.log
 aft() { awk -v m="$M" '$1 ~ /^\[2026/ && $1 > m' $L; }
 echo "== TURNS after M $(date -u +%T)"; aft | grep -E 'SSE Chat \[' | grep -oE '^\[[^]]*\] \[control\] SSE Chat \[[^]]*\]' | cut -c1-60
 echo "-- cost rounds"; aft | grep -E '\[cost\] SSE round|SSE Chat \[' | grep -oE '^\[[^]]*\] \[cost\] SSE round [0-9]+: ~\$[0-9.]+|^\[[^]]*\] \[control\] SSE Chat \[[^]]*\]' | cut -c1-70 | tail -40
@@ -9,7 +9,7 @@ echo "-- tool histogram"; aft | grep -oE '\[tool\] Executing: [a-z_]+' | awk '{p
 echo "SSE Chat total: $(grep -c 'SSE Chat \[' $L) dec11 web turns: $(grep '^\[2026-12-14' $L | grep -c 'SSE Chat \[web')"
 echo "-- per-turn last cost"; grep '^\[2026-12-14' $L | grep -E '\[cost\] SSE round|SSE Chat \[web' | awk '/SSE Chat \[web/ {if(t!="") print t, c; t=substr($1,2,19); c=0; next} /SSE round/ {match($0,/~\$[0-9.]+/); c=substr($0,RSTART+2,RLENGTH-2)} END{if(t!="") print t, c}' | awk '{s+=$2; a[NR]=$0} END{for(i=NR-3;i<=NR;i++) if(i>0) print a[i]; printf "SUM %.2f over %d turns\n", s, NR}'
 echo "extraction failed dec11: $(grep '^\[2026-12-14' $L | grep -c 'Extraction failed') sessions processed dec11: $(grep '^\[2026-12-14' $L | grep -c 'Session processed')"
-echo "== FREEZES since 14:00"; grep -nE '^\[2026-12-1[01]T' $L | python3 -c '
+echo "== FREEZES since 14:30"; grep -nE '^\[2026-12-1[01]T' $L | python3 -c '
 import sys,re
 prev=None; pts=None; prevline=""
 for l in sys.stdin:
@@ -17,7 +17,7 @@ for l in sys.stdin:
     if not m: continue
     full=m.group(2); ts=full[11:]; d=int(full[9])
     h,mi,s=map(int,ts.split(":")); t=d*86400+h*3600+mi*60+s
-    if prev is not None and full>="2026-12-14T14:00:00":
+    if prev is not None and full>="2026-12-14T14:30:00":
         gap=t-prev
         if gap>=15 and "[tool] Executing: run_command" in prevline:
             print(f"{pts} gap {gap}s")
@@ -39,10 +39,10 @@ import sys,json; d=json.load(sys.stdin); s=d["services"]
 for k in ("warren","warren_drafter","glasses_vlm","speaker_verify"):
     v=s.get(k,{}); print(k, v.get("status"), v.get("pid"), "rc", v.get("restart_count"), "lec", v.get("last_exit_code"))
 print("services", len(s), "running", sum(1 for v in s.values() if v.get("status")=="running"))'
-ps -o pid,lstart,etimes -p 1401101 | tail -1
+ps -o pid,lstart,etimes -p 727386 | tail -1
 for i in 1 2 3 4; do curl -s -o /dev/null -w 'local %{http_code} %{time_total}\n' -m 5 localhost:18789/health; done; ss -ltn | awk '$4 ~ /:18789$/ {print "backlog", $2}'
-echo "key proc: $(tr '\0' '\n' < /proc/1401101/environ | grep '^ANTHROPIC_API_KEY=' | sha256sum | cut -c1-10) len $(tr '\0' '\n' < /proc/1401101/environ | grep '^ANTHROPIC_API_KEY=' | wc -c) env: $(sed -n '10p' /root/.env | sha256sum | cut -c1-10) $(readlink /root/.env)"
-K=$(tr '\0' '\n' < /proc/1401101/environ | grep '^ANTHROPIC_API_KEY=' | cut -d= -f2-); echo "models: $(curl -s -o /dev/null -w '%{http_code}' -m 15 -H "x-api-key: $K" -H 'anthropic-version: 2023-06-01' https://api.anthropic.com/v1/models)"; unset K
+echo "key proc: $(tr '\0' '\n' < /proc/727386/environ | grep '^ANTHROPIC_API_KEY=' | sha256sum | cut -c1-10) len $(tr '\0' '\n' < /proc/727386/environ | grep '^ANTHROPIC_API_KEY=' | wc -c) env: $(sed -n '10p' /root/.env | sha256sum | cut -c1-10) $(readlink /root/.env)"
+K=$(tr '\0' '\n' < /proc/727386/environ | grep '^ANTHROPIC_API_KEY=' | cut -d= -f2-); echo "models: $(curl -s -o /dev/null -w '%{http_code}' -m 15 -H "x-api-key: $K" -H 'anthropic-version: 2023-06-01' https://api.anthropic.com/v1/models)"; unset K
 echo "cloudflared: $(pgrep -x cloudflared | tr '\n' ' ') sched_restart: $(tail -1 /root/warren-gateway/logs/scheduled_restart.log | cut -c1-40)"
 echo "-- identity after M"; aft | grep '\[identity\]' | cut -c1-110 | tail -3
 echo "CRITICAL after M: $(aft | grep -c CRITICAL)"
