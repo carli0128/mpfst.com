@@ -65,3 +65,5 @@ s/(\[control\] Transcribe: result len=[0-9]+ text=).*/\1<transcript omitted>/
 s/^• [0-9]{3}-[0-9]{3}-[0-9]{4}.*/• <call-qa line omitted>/
 s/^(FLAG|Messages|Funnel): .*/\1: <call-qa text omitted>/
 s/\b[0-9]{3}-[0-9]{3}-[0-9]{4}\b/<phone omitted>/g
+s/^(Issues: ).*/\1<call-qa content omitted>/
+s/^(Funnel( today)?: ).*/\1<call-qa content omitted>/
