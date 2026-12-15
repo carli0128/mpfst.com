@@ -68,3 +68,5 @@ s/\b[0-9]{3}-[0-9]{3}-[0-9]{4}\b/<phone omitted>/g
 s/^(Issues: ).*/\1<call-qa content omitted>/
 s/^(Funnel( today)?: ).*/\1<call-qa content omitted>/
 s/(turn via gateway → [^ ]+) \([^)]*\)/\1 (<name omitted>)/
+s/(\[referent\] [a-z_]+ on [a-z]+: [a-z]+ \([0-9.]+, [0-9]+ms\) — ).*/\1<text omitted>/
+s/(\[agent\] Sub-agent [A-Za-z0-9_]+ starting: ).*/\1<prompt omitted>/
