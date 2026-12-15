@@ -71,3 +71,9 @@ s/(turn via gateway → [^ ]+) \([^)]*\)/\1 (<name omitted>)/
 s/(\[referent\] [a-z_]+ on [a-z]+: [a-z]+ \([0-9.]+, [0-9]+ms\) — ).*/\1<text omitted>/
 s/(\[agent\] Sub-agent [A-Za-z0-9_]+ starting: ).*/\1<prompt omitted>/
 s/(\[voice\] Context push from voice relay: caller=[^,]*, topic=).*/\1<topic omitted>/
+s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email omitted>/g
+s/^(\s*)(to|cc|bcc|from|subject|recipient|recipients):( ).*/\1\2:\3<omitted>/I
+s/(PAYLOAD[: ]).*/\1<payload omitted>/
+s/(REQUESTER CHANNEL[: ]).*/\1<omitted>/
+s/(\[verify\] BLOCKED [A-Za-z_]+:).*/\1 <detail omitted>/
+s/(requires )[A-Z][a-z]+( approval)/\1<name omitted>\2/

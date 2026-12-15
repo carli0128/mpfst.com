@@ -1,0 +1,8 @@
+echo "== TREENOW517 $(date -u +%T)"
+echo "-- children of 1666436 (pid etimes comm) and their trees (pid ppid rssMB etimes comm nargs):"
+for b in $(pgrep -P 1666436); do echo "  bash $b $(ps -o etimes=,comm= -p $b)"; for t in $(pgrep -P $b); do for g in $(pgrep -P $t); do echo "    gia_draft $g rss=$(( $(ps -o rss= -p $g)/1024 ))MB et=$(ps -o etimes= -p $g | tr -d ' ')"; for w in $(pgrep -P $g); do echo "      worker $w rss=$(( $(ps -o rss= -p $w)/1024 ))MB et=$(ps -o etimes= -p $w | tr -d ' ') comm=$(ps -o comm= -p $w) nargs=$(tr '\0' '\n' < /proc/$w/cmdline | wc -l)"; for c in $(pgrep -P $w); do echo "        child $c rss=$(( $(ps -o rss= -p $c)/1024 ))MB et=$(ps -o etimes= -p $c | tr -d ' ') comm=$(ps -o comm= -p $c)"; done; done; done; done; done
+echo "-- gone? 1650707 1650713 1677546 1637009 1618795 1642701:"; for p in 1650707 1650713 1677546 1637009 1618795 1642701; do [ -d /proc/$p ] && echo "  $p ALIVE" || echo "  $p gone"; done
+echo "-- memory: $(( $(cat /sys/fs/cgroup/memory.current)/1048576 )) MiB | $(grep -E '^(max|oom|oom_kill) ' /sys/fs/cgroup/memory.events | tr '\n' ' ')"
+echo "-- warren_drafter.log: $(wc -l < /root/supervisor/logs/warren_drafter.log) lines $(stat -c '%s %y' /root/supervisor/logs/warren_drafter.log | cut -c1-30) kill-ish $(grep -ciE 'killed|oom|signal 9' /root/supervisor/logs/warren_drafter.log)"
+echo "-- supervisor.log after 20:55 excl flappers + the warren loop:"; grep -E '^\[2026-12-15 (20:5[5-9]|2[1-3]):' /root/supervisor/logs/supervisor.log | grep -vE 'homeassistant|vision|audio|speaker_verify|glasses_vlm|lab_rtsp|lab_arm_tunnel|\[warren\] (Health check|Stopped|Auto-restarting|Started)' | tail -5
+echo "== TREENOW517 DONE $(date -u +%T)"
