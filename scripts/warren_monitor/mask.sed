@@ -70,3 +70,4 @@ s/^(Funnel( today)?: ).*/\1<call-qa content omitted>/
 s/(turn via gateway → [^ ]+) \([^)]*\)/\1 (<name omitted>)/
 s/(\[referent\] [a-z_]+ on [a-z]+: [a-z]+ \([0-9.]+, [0-9]+ms\) — ).*/\1<text omitted>/
 s/(\[agent\] Sub-agent [A-Za-z0-9_]+ starting: ).*/\1<prompt omitted>/
+s/(\[voice\] Context push from voice relay: caller=[^,]*, topic=).*/\1<topic omitted>/
