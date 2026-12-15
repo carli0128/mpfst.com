@@ -79,3 +79,4 @@ s/(\[verify\] BLOCKED [A-Za-z_]+:).*/\1 <detail omitted>/
 s/(requires )[A-Z][a-z]+( approval)/\1<name omitted>\2/
 s/(\[agent\] Sub-agent [A-Za-z0-9_]+ resuming \(attempt [0-9]+\): ).*/\1<prompt omitted>/
 s/(\[jobs\] resuming sub_agent [A-Za-z0-9_]+ \(attempt [0-9\/]+\): ).*/\1<prompt omitted>/
+s/(\[drafting\] <mailbox> [a-z_]+ )[0-9]+/\1<id omitted>/
